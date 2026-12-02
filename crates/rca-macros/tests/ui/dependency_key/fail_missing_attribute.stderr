@@ -1,0 +1,5 @@
+error: missing `#[dependency(value = Type, live = expression)]` attribute
+ --> tests/ui/dependency_key/fail_missing_attribute.rs:4:8
+  |
+4 | struct MissingAttribute;
+  |        ^^^^^^^^^^^^^^^^

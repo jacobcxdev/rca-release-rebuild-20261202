@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "method_version": "composition-windows-complete-v6",
+  "status": "frozen-before-measurement",
+  "paired_protocol_sha256": "fc671c29ddac942957a0e9185ba8c6bc0e8a473108d7e91243e45839ff8def2f",
+  "budget_sha256": "14d0dcf953b06afd0cf7cfe8e676a56f32e7b96afb2d3d3a371bfea15046952e",
+  "allocation_manifest_sha256": "95a9e2ee87deaa3046d4a51893efe164282d51aef6a3b3eec61e9f1ca0b3bf32",
+  "reference_revision": "published-stable-release",
+  "runner": "windows-release",
+  "regression_limit": 1.1,
+  "reference_limits": {
+    "timing": "Use the median of all twenty reference-b observations from the same A/A capture. Multiply maxima by 1.10; divide throughput minima by 1.10.",
+    "binary": "Use six freshly built, stripped x64 PE products from the pinned reference. Multiply each byte count by 1.10 and round up.",
+    "allocation": "Keep all thirteen existing absolute limits unchanged, including three exact-zero contracts. Run all forty-seven allocation workloads and both exact zero-test hosts.",
+    "seal": "Seal reference-only limits before evaluating the candidate. Candidate measurements cannot define or change these limits. Both interleaved paired modes and both sets of thirty-three absolute gates must pass."
+  },
+  "compiler_cleanup": "In complete mode only, pinned Cargo build and test --no-run may use the same hash-checked VCTIP cleanup as check and bench --no-run. Runtime commands cannot use compiler cleanup.",
+  "scope": "windows-complete",
+  "mac_absolute_qualified": false
+}

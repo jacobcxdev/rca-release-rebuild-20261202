@@ -1,0 +1,36 @@
+error[E0277]: the trait bound `Capture: Clone` is not satisfied in `{closure@$DIR/tests/ui/composition/non_clone_action_mapper.rs:12:13: 12:21}`
+  --> tests/ui/composition/non_clone_action_mapper.rs:20:29
+   |
+12 |             move |a| {
+   |             -------- within this `{closure@$DIR/tests/ui/composition/non_clone_action_mapper.rs:12:13: 12:21}`
+...
+20 |     let _ = Reducer::reduce(&mut reducer, &mut 0, &(), context);
+   |             --------------- ^^^^^^^^^^^^ unsatisfied trait bound
+   |             |
+   |             required by a bound introduced by this call
+   |
+   = help: within `{closure@$DIR/tests/ui/composition/non_clone_action_mapper.rs:12:13: 12:21}`, the trait `Clone` is not implemented for `Capture`
+help: the trait `Reducer` is conditionally implemented for `ScopeIdentified<ParentState, ParentAction, Parent, Child, StatePath<ParentState, ChildState, Get, GetMut>, ActionPath<ParentAction, ChildAction, Extract, Embed>, Identity, Id>`
+  --> src/composition/scope.rs
+   |
+   | / impl<
+   | |     ParentState,
+   | |     ParentAction,
+   | |     Parent,
+...  |
+   | |     Embed: Fn(ChildAction) -> ParentAction + Clone + Send + Sync + 'static,
+   | |                                              ----- unsatisfied requirement introduced here: `{closure@$DIR/tests/ui/composition/non_clone_action_mapper.rs:12:13: 12:21}: Clone`
+   | |     Identity: for<'a> Fn(&'a ChildState) -> &'a Id,
+   | |     Id: Eq + core::hash::Hash + Clone + Send + Sync + 'static,
+   | |______________________________________________________________^
+note: required because `capture` is used within this closure
+  --> tests/ui/composition/non_clone_action_mapper.rs:13:39
+   |
+13 |                 std::hint::black_box(&capture);
+   |                                       ^^^^^^^
+   = note: required for `ScopeIdentified<u64, (), Reduce<u64, (), {closure@$DIR/tests/ui/composition/non_clone_action_mapper.rs:8:21: 8:45}>, Reduce<u64, (), {closure@$DIR/tests/ui/composition/non_clone_action_mapper.rs:18:21: 18:45}>, StatePath<u64, u64, {closure@$DIR/tests/ui/composition/non_clone_action_mapper.rs:9:24: 9:33}, {closure@$DIR/tests/ui/composition/non_clone_action_mapper.rs:9:37: 9:50}>, ActionPath<(), (), {closure@$DIR/tests/ui/composition/non_clone_action_mapper.rs:11:13: 11:21}, {closure@$DIR/tests/ui/composition/non_clone_action_mapper.rs:12:13: 12:21}>, {closure@$DIR/tests/ui/composition/non_clone_action_mapper.rs:17:9: 17:18}, u64>` to implement `Reducer`
+help: consider annotating `Capture` with `#[derive(Clone)]`
+   |
+ 1 + #[derive(Clone)]
+ 2 | struct Capture(u64);
+   |

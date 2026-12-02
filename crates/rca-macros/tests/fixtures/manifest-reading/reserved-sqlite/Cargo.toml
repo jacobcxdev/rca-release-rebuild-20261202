@@ -1,0 +1,3 @@
+# Cargo permits this dependency key; Rust cannot use it as a crate path.
+[dependencies]
+crate = { package = "rca-sqlite", version = "0.1" }

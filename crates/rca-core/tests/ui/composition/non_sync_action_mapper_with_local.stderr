@@ -1,0 +1,32 @@
+error[E0277]: `Cell<i32>` cannot be shared between threads safely
+ --> tests/ui/composition/non_sync_action_mapper.rs
+  |
+  |             move |a| {
+  |             -------- within this `{closure@$DIR/tests/ui/composition/non_sync_action_mapper.rs:10:13: 10:21}`
+...
+  |     let _ = Reducer::reduce(&mut reducer, &mut 0, &(), context);
+  |             --------------- ^^^^^^^^^^^^ `Cell<i32>` cannot be shared between threads safely
+  |             |
+  |             required by a bound introduced by this call
+  |
+  = help: within `{closure@$DIR/tests/ui/composition/non_sync_action_mapper.rs:10:13: 10:21}`, the trait `Sync` is not implemented for `Cell<i32>`
+  = note: if you want to do aliasing and mutation between multiple threads, use `std::sync::RwLock` or `std::sync::atomic::AtomicI32` instead
+help: the trait `rca_core::Reducer` is conditionally implemented for `ScopeIdentified<ParentState, ParentAction, Parent, Child, StatePath<ParentState, ChildState, Get, GetMut>, ActionPath<ParentAction, ChildAction, Extract, Embed>, Identity, Id>`
+ --> src/composition/scope.rs
+  |
+  | / impl<
+  | |     ParentState,
+  | |     ParentAction,
+  | |     Parent,
+... |
+  | |     Embed: Fn(ChildAction) -> ParentAction + Clone + Send + Sync + 'static,
+  | |                                                             ---- unsatisfied requirement introduced here: `{closure@$DIR/tests/ui/composition/non_sync_action_mapper.rs:10:13: 10:21}: Sync`
+  | |     Identity: for<'a> Fn(&'a ChildState) -> &'a Id,
+  | |     Id: Eq + core::hash::Hash + Clone + Send + Sync + 'static,
+  | |______________________________________________________________^
+note: required because `capture` is used within this closure
+ --> tests/ui/composition/non_sync_action_mapper.rs
+  |
+  |                 capture.set(capture.get() + 1);
+  |                 ^^^^^^^
+  = note: required for `ScopeIdentified<u64, (), rca_core::Reduce<u64, (), {closure@$DIR/tests/ui/composition/non_sync_action_mapper.rs:6:21: 6:45}>, rca_core::Reduce<u64, (), {closure@$DIR/tests/ui/composition/non_sync_action_mapper.rs:16:21: 16:45}>, StatePath<u64, u64, {closure@$DIR/tests/ui/composition/non_sync_action_mapper.rs:7:24: 7:33}, {closure@$DIR/tests/ui/composition/non_sync_action_mapper.rs:7:37: 7:50}>, ActionPath<(), (), {closure@$DIR/tests/ui/composition/non_sync_action_mapper.rs:9:13: 9:21}, {closure@$DIR/tests/ui/composition/non_sync_action_mapper.rs:10:13: 10:21}>, {closure@$DIR/tests/ui/composition/non_sync_action_mapper.rs:15:9: 15:18}, u64>` to implement `rca_core::Reducer`

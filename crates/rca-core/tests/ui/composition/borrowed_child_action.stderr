@@ -1,0 +1,35 @@
+error[E0521]: borrowed data escapes outside of function
+  --> tests/ui/composition/borrowed_child_action.rs:18:13
+   |
+ 8 | fn check<'s>(action: &'s str, context: &mut ReduceContext<'_>) {
+   |          --  ------ `action` is only valid in the function body
+   |          |
+   |          lifetime `'s` defined here
+...
+18 |     let _ = Reducer::reduce(&mut reducer, &mut 0, &(), context);
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |             |
+   |             `action` escapes the function body here
+   |             argument requires that `'s` must outlive `'static`
+   |
+note: `'static` lifetime requirement from `<ScopeIdentified<ParentState, ParentAction, Parent, Child, StatePath<ParentState, ChildState, Get, GetMut>, ActionPath<ParentAction, ChildAction, Extract, Embed>, Identity, Id> as Reducer>::reduce` introduced here
+  --> src/composition/scope.rs
+   |
+   | impl<
+...
+   |     ParentAction: 'static,
+   |                   ^^^^^^^ lifetime requirement introduced here
+...
+   |     ChildAction: 'static,
+   |                  ^^^^^^^ lifetime requirement introduced here
+...
+   |     Embed: Fn(ChildAction) -> ParentAction + Clone + Send + Sync + 'static,
+   |                                                                    ^^^^^^^ lifetime requirement introduced here
+   |     Identity: for<'a> Fn(&'a ChildState) -> &'a Id,
+   |     Id: Eq + core::hash::Hash + Clone + Send + Sync + 'static,
+   |                                                       ^^^^^^^ lifetime requirement introduced here
+...
+   |     fn reduce(
+   = note: requirement occurs because of a mutable reference to `ScopeIdentified<u64, (), Reduce<u64, (), {closure@$DIR/tests/ui/composition/borrowed_child_action.rs:12:21: 12:45}>, Reduce<u64, &str, {closure@$DIR/tests/ui/composition/borrowed_child_action.rs:9:33: 9:62}>, StatePath<u64, u64, {closure@$DIR/tests/ui/composition/borrowed_child_action.rs:13:24: 13:33}, {closure@$DIR/tests/ui/composition/borrowed_child_action.rs:13:37: 13:50}>, ActionPath<(), &str, for<'a> fn(&'a ()) -> Option<&'a &str> {extract::<'_>}, for<'a> fn(&'a str) {embed}>, {closure@$DIR/tests/ui/composition/borrowed_child_action.rs:15:9: 15:18}, u64>`
+   = note: mutable references are invariant over their type parameter
+   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance

@@ -1,0 +1,73 @@
+# Modified for Rust Composable Architecture; see UPSTREAM.md.
+# The original upstream manifest is preserved in Cargo.toml.upstream.
+
+[package]
+edition = "2024"
+rust-version = "1.88.0"
+name = "rca-diesel-migrations"
+version = "0.1.0"
+build = false
+include = [
+    "src/**/*.rs",
+    "tests/**/*.rs",
+    "LICENSE-*",
+    "Cargo.toml.upstream",
+    "README.md",
+    "UPSTREAM.md",
+]
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "SQLite migrations for RCA's fork of Diesel"
+readme = "README.md"
+keywords = ["diesel", "sqlite", "migrations"]
+categories = ["database"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/jacobcxdev/rust-composable-architecture"
+
+[package.metadata.docs.rs]
+features = ["sqlite"]
+
+[features]
+default = ["diesel/std"]
+sqlite = []
+
+[lib]
+name = "diesel_migrations"
+path = "src/lib.rs"
+
+[dependencies.diesel]
+package = "rca-diesel"
+version = "=0.1.0"
+path = "../rca-diesel"
+default-features = false
+
+[dependencies.migrations_internals]
+version = "~2.4.0"
+
+[dependencies.migrations_macros]
+version = "~2.4.0"
+
+[dev-dependencies.cfg-if]
+version = "1.0.0"
+
+[dev-dependencies.dotenvy]
+version = "0.15"
+
+[dev-dependencies.tempfile]
+version = "3.2"
+
+[lints.clippy]
+dbg_macro = "warn"
+print_stdout = "warn"
+
+[lints.rust.unexpected_cfgs]
+level = "warn"
+priority = 0
+# These names appeared in upstream's backend-specific documentation examples.
+check-cfg = [
+    "cfg(diesel_docsrs)",
+    'cfg(feature, values("mariadb", "mysql", "postgres"))',
+]

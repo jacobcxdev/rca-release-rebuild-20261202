@@ -1,0 +1,16 @@
+[package]
+name = "reducer-child-lifetimes"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[lib]
+path = "../../ui/reducer/runtime_authority.rs"
+
+[dependencies]
+rca-core = { path = "../../../../rca-core" }
+rca-macros = { path = "../../.." }
+futures-executor = "0.3.34"
+futures-util = { version = "0.3.34", default-features = false, features = ["async-await", "std"] }

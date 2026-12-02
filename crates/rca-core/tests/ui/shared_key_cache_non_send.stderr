@@ -1,0 +1,14 @@
+error[E0277]: `Rc<u32>` cannot be sent between threads safely
+ --> tests/ui/shared_key_cache_non_send.rs:9:18
+  |
+9 |     type Value = Rc<u32>;
+  |                  ^^^^^^^ `Rc<u32>` cannot be sent between threads safely
+  |
+  = help: the trait `Send` is not implemented for `Rc<u32>`
+note: required by a bound in `rca_core::SharedReaderKey::Value`
+ --> $WORKSPACE/crates/rca-sharing/src/cache.rs
+  |
+  | pub trait SharedReaderKey: Send + Sync + 'static {
+  |     /// Value admitted to the heterogeneous cache.
+  |     type Value: Send + 'static;
+  |                 ^^^^ required by this bound in `SharedReaderKey::Value`

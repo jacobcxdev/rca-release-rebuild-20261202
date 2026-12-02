@@ -1,0 +1,229 @@
+// Modified for Rust Composable Architecture; see UPSTREAM.md.
+#[cfg(any(
+    feature = "__sqlite-shared",
+    feature = "postgres",
+    feature = "mysql",
+    feature = "mariadb"
+))]
+use crate::Table;
+use crate::associations::HasTable;
+#[cfg(any(feature = "__sqlite-shared", feature = "mysql", feature = "mariadb"))]
+use crate::associations::Identifiable;
+use crate::connection::Connection;
+#[cfg(any(feature = "__sqlite-shared", feature = "mysql", feature = "mariadb"))]
+use crate::dsl::Find;
+#[cfg(any(
+    feature = "__sqlite-shared",
+    feature = "postgres",
+    feature = "mysql",
+    feature = "mariadb"
+))]
+use crate::dsl::Update;
+#[cfg(any(
+    feature = "__sqlite-shared",
+    feature = "postgres",
+    feature = "mysql",
+    feature = "mariadb"
+))]
+use crate::expression::{MixedAggregates, ValidGrouping, is_aggregate};
+use crate::query_builder::{AsChangeset, IntoUpdateTarget};
+#[cfg(any(feature = "__sqlite-shared", feature = "mysql", feature = "mariadb"))]
+use crate::query_dsl::methods::{ExecuteDsl, FindDsl};
+#[cfg(any(
+    feature = "__sqlite-shared",
+    feature = "postgres",
+    feature = "mysql",
+    feature = "mariadb"
+))]
+use crate::query_dsl::{LoadQuery, RunQueryDsl};
+use crate::result::QueryResult;
+
+/// A trait defining how to update a record and fetch the updated entry
+/// on a certain backend.
+///
+/// The only case where it is required to work with this trait is while
+/// implementing a new connection type.
+/// Otherwise use [`SaveChangesDsl`]
+///
+/// For implementing this trait for a custom backend:
+/// * The `Changes` generic parameter represents the changeset that should be stored
+/// * The `Output` generic parameter represents the type of the response.
+pub trait UpdateAndFetchResults<Changes, Output>: Connection {
+    /// See the traits documentation.
+    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output>;
+}
+
+#[cfg(feature = "postgres")]
+use crate::pg::PgConnection;
+
+#[cfg(feature = "postgres")]
+impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for PgConnection
+where
+    Changes: Copy + AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
+    Update<Changes, Changes>: LoadQuery<'b, PgConnection, Output>,
+    <Changes::Table as Table>::AllColumns: ValidGrouping<()>
+        + crate::expression::SelectableExpression<
+            crate::query_builder::returning::ReturningQuerySource<
+                crate::query_builder::returning::UpdateStmt,
+                Changes::Table,
+            >,
+        >,
+    <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
+        MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
+{
+    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
+        crate::update(changeset).set(changeset).get_result(self)
+    }
+}
+
+#[cfg(feature = "__sqlite-shared")]
+use crate::sqlite::SqliteConnection;
+
+#[cfg(feature = "__sqlite-shared")]
+impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for SqliteConnection
+where
+    Changes: Copy + Identifiable,
+    Changes: AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
+    Changes::Table: FindDsl<Changes::Id>,
+    Update<Changes, Changes>: ExecuteDsl<SqliteConnection>,
+    Find<Changes::Table, Changes::Id>: LoadQuery<'b, SqliteConnection, Output>,
+    <Changes::Table as Table>::AllColumns: ValidGrouping<()>
+        + crate::expression::SelectableExpression<
+            crate::query_builder::returning::ReturningQuerySource<
+                crate::query_builder::returning::UpdateStmt,
+                Changes::Table,
+            >,
+        >,
+    <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
+        MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
+{
+    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
+        crate::update(changeset).set(changeset).execute(self)?;
+        Changes::table().find(changeset.id()).get_result(self)
+    }
+}
+
+#[cfg(feature = "mysql")]
+use crate::mysql::MysqlConnection;
+
+#[cfg(feature = "mysql")]
+impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for MysqlConnection
+where
+    Changes: Copy + Identifiable,
+    Changes: AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
+    Changes::Table: FindDsl<Changes::Id>,
+    Update<Changes, Changes>: ExecuteDsl<MysqlConnection>,
+    Find<Changes::Table, Changes::Id>: LoadQuery<'b, MysqlConnection, Output>,
+    <Changes::Table as Table>::AllColumns: ValidGrouping<()>
+        + crate::expression::SelectableExpression<
+            crate::query_builder::returning::ReturningQuerySource<
+                crate::query_builder::returning::UpdateStmt,
+                Changes::Table,
+            >,
+        >,
+    <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
+        MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
+{
+    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
+        crate::update(changeset).set(changeset).execute(self)?;
+        Changes::table().find(changeset.id()).get_result(self)
+    }
+}
+
+#[cfg(feature = "mariadb")]
+use crate::mariadb::MariadbConnection;
+
+#[cfg(feature = "mariadb")]
+impl<'b, Changes, Output> UpdateAndFetchResults<Changes, Output> for MariadbConnection
+where
+    Changes: Copy + Identifiable,
+    Changes: AsChangeset<Target = <Changes as HasTable>::Table> + IntoUpdateTarget,
+    Changes::Table: FindDsl<Changes::Id>,
+    Update<Changes, Changes>: ExecuteDsl<MariadbConnection>,
+    Find<Changes::Table, Changes::Id>: LoadQuery<'b, MariadbConnection, Output>,
+    <Changes::Table as Table>::AllColumns: ValidGrouping<()>
+        + crate::expression::SelectableExpression<
+            crate::query_builder::returning::ReturningQuerySource<
+                crate::query_builder::returning::UpdateStmt,
+                Changes::Table,
+            >,
+        >,
+    <<Changes::Table as Table>::AllColumns as ValidGrouping<()>>::IsAggregate:
+        MixedAggregates<is_aggregate::No, Output = is_aggregate::No>,
+{
+    fn update_and_fetch(&mut self, changeset: Changes) -> QueryResult<Output> {
+        crate::update(changeset).set(changeset).execute(self)?;
+        Changes::table().find(changeset.id()).get_result(self)
+    }
+}
+
+/// Sugar for types which implement both `AsChangeset` and `Identifiable`
+///
+/// PostgreSQL uses `UPDATE … RETURNING`. SQLite, MySQL, and MariaDB execute
+/// the update, then select the row by primary key. On SQLite this remains
+/// true even when `RETURNING` is enabled. Wrap the call in a transaction if
+/// another connection must not change the row between these statements.
+///
+/// # Example
+///
+/// ```rust
+/// # include!("../doctest_setup.rs");
+/// # use schema::animals;
+/// #
+/// #[derive(Queryable, Debug, PartialEq)]
+/// struct Animal {
+///     id: i32,
+///     species: String,
+///     legs: i32,
+///     name: Option<String>,
+/// }
+///
+/// #[derive(AsChangeset, Identifiable)]
+/// #[diesel(table_name = animals)]
+/// struct AnimalForm<'a> {
+///     id: i32,
+///     name: &'a str,
+/// }
+///
+/// # // Reading the query result requires reading memory allocated by the
+/// # // native sqlite library, which miri cannot track provenance for.
+/// # #[cfg(miri)]
+/// # fn main() {}
+/// # #[cfg(not(miri))]
+/// # fn main() {
+/// #     run_test();
+/// # }
+/// #
+/// # fn run_test() -> QueryResult<()> {
+/// #     use self::animals::dsl::*;
+/// #     let connection = &mut establish_connection();
+/// let form = AnimalForm {
+///     id: 2,
+///     name: "Super scary",
+/// };
+/// let changed_animal = form.save_changes(connection)?;
+/// let expected_animal = Animal {
+///     id: 2,
+///     species: String::from("spider"),
+///     legs: 8,
+///     name: Some(String::from("Super scary")),
+/// };
+/// assert_eq!(expected_animal, changed_animal);
+/// #     Ok(())
+/// # }
+/// ```
+pub trait SaveChangesDsl<Conn> {
+    /// See the trait documentation.
+    fn save_changes<T>(self, connection: &mut Conn) -> QueryResult<T>
+    where
+        Self: Sized,
+        Conn: UpdateAndFetchResults<Self, T>,
+    {
+        connection.update_and_fetch(self)
+    }
+}
+
+impl<T, Conn> SaveChangesDsl<Conn> for T where
+    T: Copy + AsChangeset<Target = <T as HasTable>::Table> + IntoUpdateTarget
+{
+}

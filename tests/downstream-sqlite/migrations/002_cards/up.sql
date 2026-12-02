@@ -1,0 +1,4 @@
+CREATE TABLE cards (
+    id INTEGER PRIMARY KEY,
+    list_id INTEGER NOT NULL REFERENCES lists(id)
+);

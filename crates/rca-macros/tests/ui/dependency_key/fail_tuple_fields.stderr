@@ -1,0 +1,5 @@
+error: DependencyKey can only be derived for a unit struct
+ --> tests/ui/dependency_key/fail_tuple_fields.rs:5:19
+  |
+5 | struct TupleFields(u8);
+  |                   ^^^^

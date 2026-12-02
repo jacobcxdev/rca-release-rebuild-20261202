@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "rca-example-timer"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100.1"
+publish = false
+
+[dependencies]
+rca = { path = "../../crates/rca", features = ["tokio"] }
+tokio = { version = "1.53.3", features = ["macros", "rt", "time"] }
+
+[dev-dependencies]
+rca = { path = "../../crates/rca", features = ["test-util"] }
+futures-executor = "0.3.34"

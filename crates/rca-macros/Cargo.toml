@@ -1,0 +1,42 @@
+[package]
+name = "rca-macros"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories.workspace = true
+description = "Optional syntax for Rust Composable Architecture"
+
+[package.metadata.docs.rs]
+features = ["sqlite", "json"]
+
+[lib]
+proc-macro = true
+
+[features]
+json = []
+sqlite = ["dep:diesel_attribute_parser"]
+
+[dependencies]
+diesel_attribute_parser = { version = "=0.1.0", default-features = false, optional = true }
+heck = "0.5.0"
+proc-macro-crate = "3.5.0"
+proc-macro2.workspace = true
+quote.workspace = true
+syn = { workspace = true, features = ["visit-mut"] }
+
+[dev-dependencies]
+futures-executor.workspace = true
+insta.workspace = true
+# Cargo omits these workspace-only test dependencies from the published crate.
+# Giving them versions would introduce publishing cycles.
+rca = { package = "rca-core", path = "../rca-core" }
+rca-dependencies = { path = "../rca-dependencies" }
+rca-test = { path = "../rca-test" }
+trybuild.workspace = true
+
+[lints]
+workspace = true
