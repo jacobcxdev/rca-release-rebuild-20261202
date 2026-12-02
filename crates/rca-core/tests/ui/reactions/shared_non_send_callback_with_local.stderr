@@ -1,0 +1,26 @@
+error[E0277]: `Rc<i32>` cannot be sent between threads safely
+ --> tests/ui/reactions/shared_non_send_callback.rs
+  |
+  |     let _ = RootMount::new(Root).on_change(
+  |                                  --------- required by a bound introduced by this call
+  |         move |state| *state + *capture,
+  |         ------------^^^^^^^^^^^^^^^^^^
+  |         |
+  |         `Rc<i32>` cannot be sent between threads safely
+  |         within this `{closure@$DIR/tests/ui/reactions/shared_non_send_callback.rs:12:9: 12:21}`
+  |
+  = help: within `{closure@$DIR/tests/ui/reactions/shared_non_send_callback.rs:12:9: 12:21}`, the trait `Send` is not implemented for `Rc<i32>`
+note: required because `capture` is used within this closure
+ --> tests/ui/reactions/shared_non_send_callback.rs
+  |
+  |         move |state| *state + *capture,
+  |                                ^^^^^^^
+note: required by a bound in `rca_core::RootMount::<F>::on_change`
+ --> src/store/mount.rs
+  |
+  | impl<F: Feature> RootMount<F> {
+...
+  |     pub fn on_change<V: PartialEq + 'static>(
+  |         mut self,
+  |         select: impl FnMut(&F::State) -> V + Send + 'static,
+  |                                              ^^^^ required by this bound in `RootMount::<F>::on_change`

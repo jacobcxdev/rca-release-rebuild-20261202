@@ -1,0 +1,17 @@
+[package]
+name = "rca-sharing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories.workspace = true
+description = "Share values and read-only projections between Rust components without a Store or runtime"
+
+[dev-dependencies]
+futures-executor.workspace = true
+
+[lints]
+workspace = true

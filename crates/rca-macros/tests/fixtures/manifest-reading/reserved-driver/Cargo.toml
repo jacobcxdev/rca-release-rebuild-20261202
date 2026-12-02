@@ -1,0 +1,3 @@
+# Cargo accepts this dependency key, but it is not a Rust crate path.
+[dependencies]
+super = { package = "rca-diesel", version = "0.1" }

@@ -1,0 +1,14 @@
+name: Documentation Push
+
+on: push
+
+permissions: {}
+
+jobs:
+    notify:
+        if: ${{ !github.event.deleted && !github.event.repository.fork }}
+        runs-on: ubuntu-24.04
+        steps:
+            # Completion triggers Publish Documentation on the default branch. This job needs no write access.
+            - name: Notify the default-branch documentation workflow
+              run: 'true'

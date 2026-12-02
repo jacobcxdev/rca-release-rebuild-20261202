@@ -1,0 +1,8 @@
+[package]
+name = "modular-interface"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rca-dependencies = { path = "../../../../../rca-dependencies" }

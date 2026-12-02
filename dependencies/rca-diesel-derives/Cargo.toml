@@ -1,0 +1,100 @@
+# Modified for Rust Composable Architecture; see UPSTREAM.md.
+# The archived upstream manifest is preserved in Cargo.toml.upstream.
+
+[package]
+edition = "2024"
+rust-version = "1.88.0"
+name = "rca-diesel-derives"
+version = "0.1.0"
+build = "build.rs"
+include = [
+    "src/**/*.rs",
+    "src/tests/snapshots/*",
+    "LICENSE-*",
+    "README.md",
+    "UPSTREAM.md",
+    "Cargo.toml.upstream",
+    "build.rs",
+]
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "Procedural macros for RCA's SQLite fork of Diesel"
+documentation = "https://docs.rs/rca-diesel-derives"
+readme = "README.md"
+keywords = ["diesel", "sqlite", "derive", "proc-macro"]
+categories = ["database"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/jacobcxdev/rust-composable-architecture"
+
+[package.metadata.docs.rs]
+features = ["sqlite"]
+no-default-features = true
+
+[features]
+128-column-tables = ["64-column-tables"]
+32-column-tables = []
+64-column-tables = ["32-column-tables"]
+default = []
+sqlite = []
+deprecated = ["diesel_attribute_parser/with-deprecated"]
+without-deprecated = ["diesel_attribute_parser/without-deprecated"]
+
+[lib]
+name = "diesel_derives"
+path = "src/lib.rs"
+proc-macro = true
+
+[dependencies.diesel_attribute_parser]
+version = "0.1"
+
+[dependencies.diesel_table_macro_syntax]
+version = "0.4"
+
+[dependencies.dsl_auto_type]
+version = "0.3"
+
+[dependencies.proc-macro-crate]
+version = "3.5.0"
+
+[dependencies.proc-macro2]
+version = "1.0.27"
+
+[dependencies.quote]
+version = "1.0.9"
+
+[dependencies.syn]
+version = "3.0"
+features = [
+    "derive",
+    "fold",
+    "full",
+    "visit-mut",
+]
+
+[dev-dependencies.cfg-if]
+version = "1"
+
+[dev-dependencies.dotenvy]
+version = "0.15"
+
+[dev-dependencies.insta]
+version = "1.21"
+
+[dev-dependencies.prettyplease]
+version = "0.3"
+
+[lints.clippy]
+dbg_macro = "warn"
+print_stdout = "warn"
+
+[lints.rust.unexpected_cfgs]
+level = "warn"
+priority = 0
+# The retained upstream source still checks these disabled features.
+check-cfg = [
+    "cfg(diesel_docsrs)",
+    'cfg(feature, values("chrono", "mariadb", "mysql", "nightly", "numeric", "postgres", "r2d2", "time"))',
+]

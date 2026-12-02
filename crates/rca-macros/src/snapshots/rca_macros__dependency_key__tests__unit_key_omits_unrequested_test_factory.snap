@@ -1,0 +1,5 @@
+---
+source: crates/rca-macros/src/dependency_key.rs
+expression: "super::expand(&input).unwrap().to_string()"
+---
+impl :: rca :: DependencyKey for Key { type Value = String ; fn live_value () -> Self :: Value { String :: from ("live") } }

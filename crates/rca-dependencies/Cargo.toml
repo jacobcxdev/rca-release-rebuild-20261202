@@ -1,0 +1,32 @@
+[package]
+name = "rca-dependencies"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories.workspace = true
+description = "Typed dependency injection with owned values and scoped overrides"
+
+[package.metadata.docs.rs]
+features = ["macros", "test-util"]
+
+[package.metadata.cargo-udeps.ignore]
+# The `scope_async` doctest runs its future on this executor. cargo-udeps does not check doctests.
+development = ["futures-executor"]
+
+[features]
+default = []
+macros = ["dep:rca-macros"]
+test-util = []
+
+[dependencies]
+rca-macros = { path = "../rca-macros", version = "=0.1.0", optional = true }
+
+[dev-dependencies]
+futures-executor.workspace = true
+
+[lints]
+workspace = true

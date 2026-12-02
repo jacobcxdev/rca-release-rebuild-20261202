@@ -1,0 +1,44 @@
+error[E0277]: `Rc<i32>` cannot be sent between threads safely
+ --> tests/ui/owned_shared_local_send.rs:6:24
+  |
+6 |       std::thread::spawn(move || {
+  |  _____------------------_^
+  | |     |
+  | |     required by a bound introduced by this call
+7 | |         drop(shared);
+8 | |     });
+  | |_____^ `Rc<i32>` cannot be sent between threads safely
+  |
+  = help: the trait `Send` is not implemented for `Rc<i32>`
+  = note: required for `std::sync::Mutex<Rc<i32>>` to implement `Sync`
+note: required because it appears within the type `rca_sharing::SharedReference<Rc<i32>>`
+ --> $WORKSPACE/crates/rca-sharing/src/lib.rs
+  |
+  | struct SharedReference<Value> {
+  |        ^^^^^^^^^^^^^^^
+  = note: required for `Arc<rca_sharing::SharedReference<Rc<i32>>>` to implement `Send`
+note: required because it appears within the type `SharedReader<Rc<i32>>`
+ --> $WORKSPACE/crates/rca-sharing/src/lib.rs
+  |
+  | pub struct SharedReader<Value> {
+  |            ^^^^^^^^^^^^
+  = note: required for `std::sync::Mutex<SharedReader<Rc<i32>>>` to implement `Sync`
+  = note: 1 redundant requirement hidden
+  = note: required for `Arc<std::sync::Mutex<SharedReader<Rc<i32>>>>` to implement `Send`
+note: required because it appears within the type `Shared<Rc<i32>>`
+ --> $WORKSPACE/crates/rca-sharing/src/lib.rs
+  |
+  | pub struct Shared<Value> {
+  |            ^^^^^^
+note: required because `shared` is used within this closure
+ --> tests/ui/owned_shared_local_send.rs:7:14
+  |
+7 |         drop(shared);
+  |              ^^^^^^
+note: required by a bound in `std::thread::spawn`
+ --> $RUST/std/src/thread/functions.rs
+  |
+  | pub fn spawn<F, T>(f: F) -> JoinHandle<T>
+...
+  |     F: Send + 'static,
+  |        ^^^^ required by this bound in `spawn`

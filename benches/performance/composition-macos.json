@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "method_version": "composition-paired-v9",
+  "status": "frozen-before-measurement",
+  "runner": "macos-release",
+  "minimum_macos_major": 27,
+  "reference_revision": "published-stable-release",
+  "budget_sha256": "14d0dcf953b06afd0cf7cfe8e676a56f32e7b96afb2d3d3a371bfea15046952e",
+  "allocation_manifest_sha256": "95a9e2ee87deaa3046d4a51893efe164282d51aef6a3b3eec61e9f1ca0b3bf32",
+  "regression_limit": 1.1,
+  "randomisation": {
+    "seed": "rca-composition-protocol-v2-2026-09-04-14",
+    "algorithm": "sha256-sort-labelled-order-strata-v1",
+    "order_schedule": [
+      "subject-control",
+      "subject-control",
+      "control-subject",
+      "control-subject",
+      "subject-control",
+      "control-subject",
+      "subject-control",
+      "control-subject",
+      "subject-control",
+      "subject-control",
+      "control-subject",
+      "subject-control",
+      "control-subject",
+      "subject-control",
+      "control-subject",
+      "subject-control",
+      "control-subject",
+      "subject-control",
+      "control-subject",
+      "control-subject"
+    ]
+  },
+  "runtime": {
+    "pairs_per_order_stratum": 10,
+    "diagnostic_processes_per_binary": 1,
+    "diagnostic_timing_rows": 153,
+    "isolated_timing_rows": 1,
+    "divan_sample_policy": "sample_count, sample_size and max_time remain those in the hash-pinned workload; actual samples and iterations are retained in each transcript",
+    "divan_exact_prefix": "composition::",
+    "gated_scenarios": [
+      "direct/1",
+      "nonmatching_scope/16",
+      "combine_arity/4",
+      "keyed_matching_route/100000",
+      "effect_map_depth/16",
+      "descendant_cancellation/10000",
+      "scoped_concurrent_senders_32",
+      "matching_scope/16",
+      "combine_arity/12"
+    ]
+  },
+  "compile": {
+    "pairs_per_order_stratum": 10,
+    "cargo_jobs": 1,
+    "incremental": false,
+    "fixtures": [
+      "direct",
+      "composed-manual",
+      "composed-macro",
+      "scoped"
+    ]
+  },
+  "confidence": {
+    "target_one_sided": 0.95,
+    "estimator": "geometric-mean-of-order-stratum-sample-medians",
+    "upper_bound": "geometric-mean-of-order-stratum-second-largest-ratios",
+    "observations_per_stratum": 10,
+    "upper_order_statistic_rank": 9,
+    "per_stratum_coverage": 0.9892578125,
+    "multiplicity_correction": "bonferroni-two-strata",
+    "finite_sample_joint_coverage": 0.978515625,
+    "assumptions": "independent observations within each order stratum, identically distributed within each stratum; continuous positive ratio distributions; target is the geometric mean of the two population medians, not a mean or pooled median"
+  },
+  "quiescence": {
+    "admission": "recorded-background-load",
+    "consecutive_samples": 1,
+    "sustained_checks": "one sample initially and before each block; samples around each process and while active; no load-based rejection or selective retries",
+    "thermal_policy": "nsprocessinfo-nominal-and-pmset-no-recorded-warning",
+    "process_monitor_interval_seconds": 1,
+    "reported_process_basenames": [
+      "cargo",
+      "cargo-nextest",
+      "rustc",
+      "rustdoc",
+      "sccache",
+      "go",
+      "compile",
+      "link",
+      "swift",
+      "swiftc",
+      "swift-frontend",
+      "clang",
+      "clang++",
+      "cc",
+      "c++",
+      "gcc",
+      "g++",
+      "ld",
+      "ninja",
+      "make",
+      "xcodebuild"
+    ],
+    "reported_process_prefixes": [
+      "composition-",
+      "qualification-"
+    ],
+    "concurrent_measurement_policy": "reject other composition-* or qualification-* processes outside the capture process tree; retain the exclusive machine lock"
+  },
+  "resource_counters": {
+    "command": "/usr/bin/time -lp",
+    "required": [
+      "real_seconds",
+      "user_seconds",
+      "system_seconds",
+      "maximum_resident_set_bytes",
+      "page_reclaims",
+      "page_faults",
+      "swaps",
+      "block_input_operations",
+      "block_output_operations",
+      "voluntary_context_switches",
+      "involuntary_context_switches",
+      "instructions_retired",
+      "cycles_elapsed",
+      "peak_memory_footprint_bytes"
+    ]
+  },
+  "modes": [
+    "candidate-reference",
+    "reference-reference-aa"
+  ],
+  "absolute_compatibility": {
+    "method": "Apply the fixed limits to twenty subject observations per timing row.",
+    "runtime_observations_per_scenario": 20,
+    "clean_compile_observations_per_fixture": 20,
+    "diagnostic_full_transcripts": 10,
+    "diagnostic_compile_samples_per_fixture": 5,
+    "compile_fixtures": 4,
+    "budget_rows": 33,
+    "reference_only_source": "published-stable-release",
+    "reference_only_mode": "reference-reference-aa",
+    "budget_changes_permitted": false
+  },
+  "common_workloads": {
+    "policy": "controller-owned hash-pinned consumer sources on exact archived product revisions; no product implementation overlays",
+    "ancestry": "Bind both product revisions and trees before measurement. Compare the same workload on each.",
+    "files": {
+      "crates/rca-core/benches/composition.rs": {
+        "source": "crates/rca-core/benches/composition.rs",
+        "sha256": "e6cd05a98824081fb020ed3e12b27bf6a3c46f3ebb4f004b0cad2b3403ffa214"
+      },
+      "benches/compile/direct/src/main.rs": {
+        "source": "benches/compile/direct/src/main.rs",
+        "sha256": "16913f71340f456c688505a61f6e66f3218abb742e2eff4c895d06cfa11a635a"
+      },
+      "benches/compile/composed-manual/src/main.rs": {
+        "source": "benches/compile/composed-manual/src/main.rs",
+        "sha256": "e1429345e698f432059eb51f10770831f2792968ae4263a979da2b2f74930136"
+      },
+      "benches/compile/composed-macro/src/main.rs": {
+        "source": "benches/compile/composed-macro/src/main.rs",
+        "sha256": "87574f12c3d1710bb63ec7fa3fbfbfa8a960cd711d8ff9fd6b4df7cdcc400af0"
+      },
+      "benches/compile/scoped/src/main.rs": {
+        "source": "benches/compile/scoped/src/main.rs",
+        "sha256": "6d209cdea7ecc14fbf50ef87b01d4bd6624a147cafe87d9720de744b012c2377"
+      },
+      "benches/compile/support/src/lib.rs": {
+        "source": "benches/compile/support/src/lib.rs",
+        "sha256": "63d1fc4e3d96e7795f23532f28987e71be0a12c58ada66a8e6daa24b49fff231"
+      },
+      "examples/composition/src/main.rs": {
+        "source": "examples/composition/src/main.rs",
+        "sha256": "eced6c68cbf3e2ec0281428cefcc4683e14fcca31107f5ea17fa91cc3f71120e"
+      },
+      "examples/composition/src/lib.rs": {
+        "source": "examples/composition/src/lib.rs",
+        "sha256": "ace5fcfcbca08d86107c4c910111a83c5d1423c2b00739f4cfb60b49f7ef75d9"
+      },
+      "examples/composition/tests/app.rs": {
+        "source": "scripts/fixtures/composition-app.rs",
+        "sha256": "ba225239aaeb9d3af938117148f1080dea04efc4a9b9feffbdcc20e5fadd33a8"
+      },
+      "crates/rca-core/tests/composition_qualification/main.rs": {
+        "source": "scripts/fixtures/composition-zero.rs",
+        "sha256": "b6ccac719d31c8358d143663e0c44fd42c7034a6adbd96ce458717e54d72973c"
+      },
+      "crates/rca-core/tests/composition_qualification/composition-zero-runner.rs": {
+        "source": "crates/rca-core/src/allocation_test/runner.rs",
+        "sha256": "93b1373d2e9177085b0793e0a17592929cd61bab2818f68016ba55cd61ef9fb1"
+      },
+      "crates/rca-core/benches/composition/fixtures.rs": {
+        "source": "crates/rca-core/benches/composition/fixtures.rs",
+        "sha256": "bb0ab1e526fcfe22b2a2056356023dc3878f4ca60236aa40337bdde1a76c3bc1"
+      }
+    },
+    "adapters": [
+      "external-zero-host-v1"
+    ],
+    "compile_target_lifetime": "unique clean target per sample; delete completed check-only targets after transcript and resource capture",
+    "setup_boundary": "Each cancellation leaf signals its first poll. All signalling handles are dropped before cancellation timing starts."
+  },
+  "interleaving": {
+    "policy": "alternating-mode-first-within-block",
+    "blocks": 20,
+    "odd_block_modes": [
+      "reference-reference-aa",
+      "candidate-reference"
+    ],
+    "even_block_modes": [
+      "candidate-reference",
+      "reference-reference-aa"
+    ],
+    "acceptance": "both modes must pass in the same authenticated capture"
+  },
+  "toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25); cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "scope": "paired-and-macos-absolute"
+}

@@ -1,0 +1,20 @@
+[package]
+name = "rca-diesel"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100.1"
+publish = false
+
+[workspace]
+members = ["direct", "renamed", "transitive"]
+
+[lib]
+name = "diesel"
+
+[dependencies]
+rca-macros = { path = "../../..", features = ["sqlite"] }
+upstream-diesel = { package = "rca-diesel", path = "../../../../../dependencies/rca-diesel", version = "=0.1.0", default-features = false, features = ["sqlite"] }
+
+[dev-dependencies]
+# Run the integration test without relying on a system SQLite installation.
+libsqlite3-sys = { version = "0.40.0", default-features = false, features = ["bundled"] }

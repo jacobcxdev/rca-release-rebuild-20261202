@@ -1,0 +1,9 @@
+[package]
+name = "rca-minimal-core-downstream"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100.1"
+publish = false
+
+[dependencies]
+architecture = { package = "rca-core", version = "=0.1.0", registry = "rca-local", default-features = false }

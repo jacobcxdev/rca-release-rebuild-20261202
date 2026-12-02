@@ -1,0 +1,11 @@
+error: lifetime may not live long enough
+ --> tests/ui/typed_tasks/async_update_callback.rs:3:36
+  |
+3 |       let _ = context.update(|state| async move {
+  |  _____________________________------_^
+  | |                             |    |
+  | |                             |    return type of closure `()` contains a lifetime `'2`
+  | |                             has type `&'1 mut usize`
+4 | |         *state += 1;
+5 | |     });
+  | |_____^ returning this value requires that `'1` must outlive `'2`

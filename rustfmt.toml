@@ -1,0 +1,3 @@
+# Cargo supplies the owning package's Rust edition. Workspace packages use
+# different editions. Pass the same --edition when running rustfmt directly.
+newline_style = "Unix"

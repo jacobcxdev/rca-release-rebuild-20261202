@@ -1,0 +1,97 @@
+name: Performance feedback
+run-name: ${{ github.event_name == 'pull_request' && format('PR {0} against {1}', github.event.number, github.event.pull_request.base.sha) || format('{0} {1}', github.event_name, github.ref_name) }}
+
+on:
+    pull_request:
+        branches: ["main", "dev/next"]
+    push:
+        branches: ["main", "dev/next"]
+
+# Keep each push run independent. A newer PR run can cancel an older run for that PR.
+concurrency:
+    group: performance-feedback-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+    contents: read
+
+jobs:
+    scope:
+        uses: ./.github/workflows/change-scope.yml
+        permissions:
+            contents: read
+            actions: read
+        with:
+            workflow: performance-feedback.yml
+
+    change-performance:
+        needs: scope
+        if: needs.scope.outputs.mode == 'full'
+        name: Change-specific performance feedback
+        runs-on: ubuntu-24.04
+        timeout-minutes: 25
+        env:
+            RUSTUP_TOOLCHAIN: 1.100.1
+            PERF_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+            PERF_BASE_TIP: ${{ github.event.pull_request.base.sha }}
+            PERF_PREVIOUS: ${{ github.event.before }}
+        steps:
+            - name: Start the job clock
+              run: date +%s > "$RUNNER_TEMP/performance-feedback-start"
+
+            - name: Checkout the candidate and comparison history
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: ${{ env.PERF_HEAD }}
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - name: Select affected consumer workloads
+              id: scope
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: bash scripts/hosted_change_performance.sh select
+
+            - name: Install the matched Rust compiler
+              if: steps.scope.outputs.runtime != ''
+              uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+              with:
+                  toolchain: 1.100.1
+
+            - name: Prepare the independent comparison source
+              if: steps.scope.outputs.runtime != ''
+              run: bash scripts/hosted_change_performance.sh prepare
+
+            - name: Restore profiler dependencies
+              if: steps.scope.outputs.runtime != ''
+              uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+              with:
+                  key: change-profile-dependencies
+                  cache-all-crates: false
+                  workspaces: |
+                      tests/performance-profile -> target
+                      ${{ runner.temp }}/performance-base/tests/performance-profile -> target
+
+            - name: Compare fixed-work allocation costs
+              if: steps.scope.outputs.runtime != ''
+              env:
+                  PERF_RUNTIME: ${{ steps.scope.outputs.runtime }}
+                  PERF_RUNNER: ${{ runner.environment }}
+              run: bash scripts/hosted_change_performance.sh measure
+
+            - name: Record scope and job duration
+              if: always()
+              run: |
+                  result="$RUNNER_TEMP/performance-feedback"
+                  mkdir -p "$result"
+                  seconds=$(( $(date +%s) - $(cat "$RUNNER_TEMP/performance-feedback-start") ))
+                  echo "$seconds" > "$result/elapsed-seconds.txt"
+                  echo "Hosted feedback: ${seconds}s through collection, excluding queue and upload. This is not native release qualification." >> "$GITHUB_STEP_SUMMARY"
+
+            - name: Retain the comparison and its inputs
+              if: always()
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: change-performance-${{ github.run_id }}-${{ github.run_attempt }}
+                  path: ${{ runner.temp }}/performance-feedback
+                  retention-days: 7

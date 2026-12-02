@@ -1,0 +1,163 @@
+# Modified for Rust Composable Architecture; see UPSTREAM.md.
+# The archived upstream manifest is preserved in Cargo.toml.upstream.
+
+[package]
+edition = "2024"
+rust-version = "1.88.0"
+name = "rca-diesel"
+version = "0.1.0"
+build = false
+include = [
+    "src/**/*.rs",
+    "tests/**/*.rs",
+    "LICENSE-*",
+    "README.md",
+    "UPSTREAM.md",
+    "Cargo.toml.upstream",
+    "src/sqlite/connection/diesel_manage_updated_at.sql",
+    "src/migration/setup_migration_table.sql",
+]
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "RCA's fork of Diesel, with SQLite-specific query builder operations"
+documentation = "https://docs.rs/rca-diesel"
+readme = "README.md"
+keywords = [
+    "orm",
+    "database",
+    "sql",
+]
+categories = ["database"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/jacobcxdev/rust-composable-architecture"
+
+[package.metadata.docs.rs]
+features = ["sqlite", "returning_clauses_for_sqlite_3_35", "serde_json"]
+no-default-features = true
+
+[features]
+128-column-tables = [
+    "64-column-tables",
+    "diesel_derives/128-column-tables",
+]
+32-column-tables = ["diesel_derives/32-column-tables"]
+64-column-tables = [
+    "32-column-tables",
+    "diesel_derives/64-column-tables",
+]
+__sqlite-shared = [
+    "dep:libsqlite3-sys",
+    "dep:sqlite-wasm-rs",
+    "diesel_derives/sqlite",
+    "time?/formatting",
+    "time?/parsing",
+    "dep:bitflags",
+]
+default = [
+    "deprecated",
+    "32-column-tables",
+    "std",
+]
+i-implement-a-third-party-backend-and-opt-into-breaking-changes = []
+numeric = ["dep:bigdecimal"]
+returning_clauses_for_sqlite_3_35 = ["sqlite"]
+serde_json = ["dep:serde_json"]
+sqlite = [
+    "__sqlite-shared",
+    "std",
+]
+std = ["serde_json?/std"]
+time = ["dep:time"]
+deprecated = ["diesel_derives/deprecated"]
+without-deprecated = ["diesel_derives/without-deprecated"]
+
+[lib]
+name = "diesel"
+path = "src/lib.rs"
+
+[[test]]
+name = "sqlite_ast_pass"
+path = "tests/sqlite_ast_pass.rs"
+required-features = ["sqlite", "i-implement-a-third-party-backend-and-opt-into-breaking-changes"]
+
+[dependencies.bigdecimal]
+version = ">=0.0.13, < 0.5.0"
+optional = true
+
+[dependencies.bitflags]
+version = "2.0.0"
+optional = true
+
+[dependencies.diesel_derives]
+package = "rca-diesel-derives"
+path = "../rca-diesel-derives"
+version = "=0.1.0"
+
+[dependencies.downcast-rs]
+version = "2.0.1"
+default-features = false
+
+[dependencies.serde_json]
+version = ">=0.8.0, <2.0"
+features = ["alloc"]
+optional = true
+default-features = false
+
+[dependencies.sqlstate]
+version = "0.2.0"
+
+[dependencies.time]
+version = "0.3.9"
+features = ["macros"]
+optional = true
+
+[dev-dependencies.cfg-if]
+version = "1"
+
+[dev-dependencies.dotenvy]
+version = "0.15"
+
+[dev-dependencies.serde_json]
+version = "1.0.54"
+features = ["float_roundtrip"]
+
+[dev-dependencies.tempfile]
+version = "3.10.1"
+
+[target.'cfg(all(target_family = "wasm", target_os = "unknown"))'.dependencies.sqlite-wasm-rs]
+version = ">=0.4.0, <0.7.0"
+optional = true
+default-features = false
+
+[target.'cfg(all(target_family = "wasm", target_os = "unknown"))'.dev-dependencies.getrandom]
+version = "0.4"
+features = ["wasm_js"]
+
+[target.'cfg(all(target_family = "wasm", target_os = "unknown"))'.dev-dependencies.sqlite-wasm-rs]
+version = "0.6.1"
+features = ["wasm-bindgen"]
+
+[target.'cfg(all(target_family = "wasm", target_os = "unknown"))'.dev-dependencies.wasm-bindgen-test]
+version = "=0.3.80"
+
+[target.'cfg(not(all(target_family = "wasm", target_os = "unknown")))'.dependencies.libsqlite3-sys]
+version = ">=0.17.2, <0.41.0"
+features = ["bundled_bindings"]
+optional = true
+
+[lints.clippy]
+dbg_macro = "warn"
+print_stdout = "warn"
+
+[lints.rust.unexpected_cfgs]
+level = "warn"
+priority = 0
+# Recognise dormant upstream cfgs without turning them into selectable features.
+check-cfg = [
+    "cfg(diesel_docsrs)",
+    'cfg(feature, values("mariadb", "mariadb_backend", "mysql", "mysql_backend", "postgres", "postgres_backend"))',
+    'cfg(feature, values("chrono", "custom-count-column-tables", "hashbrown", "huge-tables", "large-tables", "r2d2", "unstable", "uuid"))',
+]

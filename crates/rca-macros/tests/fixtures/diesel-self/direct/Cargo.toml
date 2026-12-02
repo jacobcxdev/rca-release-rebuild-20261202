@@ -1,0 +1,12 @@
+[package]
+name = "draft-direct"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+rca-diesel = { path = "../../../../../../dependencies/rca-diesel", default-features = false, features = ["sqlite"] }
+rca-macros = { path = "../../../..", features = ["sqlite"] }

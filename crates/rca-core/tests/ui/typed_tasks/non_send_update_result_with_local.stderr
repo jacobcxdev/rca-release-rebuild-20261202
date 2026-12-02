@@ -1,0 +1,16 @@
+error[E0277]: `Rc<usize>` cannot be sent between threads safely
+ --> tests/ui/typed_tasks/non_send_update_result.rs
+  |
+  |     let _ = context.update(|state| Rc::new(*state));
+  |                     ^^^^^^ `Rc<usize>` cannot be sent between threads safely
+  |
+  = help: the trait `Send` is not implemented for `Rc<usize>`
+note: required by a bound in `rca_core::TaskContext::<S, A>::update`
+ --> src/store/task_context.rs
+  |
+  | impl<S: 'static, A: Send + 'static> TaskContext<S, A> {
+...
+  |     pub fn update<T, F>(
+...
+  |         T: Send + 'static,
+  |            ^^^^ required by this bound in `TaskContext::<S, A>::update`

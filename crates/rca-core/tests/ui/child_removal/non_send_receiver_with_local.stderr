@@ -1,0 +1,30 @@
+error[E0277]: `Rc<()>` cannot be sent between threads safely
+ --> tests/ui/child_removal/non_send_receiver.rs
+  |
+  |           .into_output(
+  |            ----------- required by a bound introduced by this call
+...
+  |               move |_| {
+  |               ^-------
+  |               |
+  |  _____________within this `{closure@$DIR/tests/ui/child_removal/non_send_receiver.rs:15:13: 15:21}`
+  | |
+  | |                 drop(retained);
+  | |             },
+  | |_____________^ `Rc<()>` cannot be sent between threads safely
+  |
+  = help: within `{closure@$DIR/tests/ui/child_removal/non_send_receiver.rs:15:13: 15:21}`, the trait `Send` is not implemented for `Rc<()>`
+note: required because `retained` is used within this closure
+ --> tests/ui/child_removal/non_send_receiver.rs
+  |
+  |                 drop(retained);
+  |                      ^^^^^^^^
+note: required by a bound in `rca_core::RemovedChild::<'turn, T>::into_output`
+ --> src/store/removal.rs
+  |
+  | impl<'turn, T> RemovedChild<'turn, T> {
+...
+  |     pub fn into_output<S, A, O, C, F>(
+...
+  |             + Send
+  |               ^^^^ required by this bound in `RemovedChild::<'turn, T>::into_output`
